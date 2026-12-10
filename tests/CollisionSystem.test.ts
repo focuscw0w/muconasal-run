@@ -107,7 +107,7 @@ describe('CollisionSystem (Polymorphic Dispatch)', () => {
 
     collisions.checkCollisions(player, [], [bottlePickup, saline], [bf]);
 
-    expect(player.bottle.puffs).toBe(6);
+    expect(player.bottle.puffs).toBe(3);
     expect(player.breathing.air).toBe(53);
     expect(sink.playSound).toHaveBeenCalledWith('salineSqueak');
     expect(sink.playSound).toHaveBeenCalledWith('sorryBabe');

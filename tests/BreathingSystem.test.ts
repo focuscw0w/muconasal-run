@@ -24,59 +24,31 @@ describe('BreathingSystem', () => {
     expect(breathing.isSuffocated).toBe(true);
   });
 
-  it('rewards Smart Spraying (<35%) with +65% Air and zero tolerance penalty', () => {
+  it('restores +55% Air per spray (+75% with Premium Menthol Nozzle), capped at 100%', () => {
     const breathing = new BreathingSystem();
     breathing.air = 20;
 
-    const outcome = breathing.applySpray(false);
-    expect(outcome.quality).toBe('smart');
-    expect(breathing.air).toBe(85);
-    expect(breathing.tolerance).toBe(GameConfig.TOLERANCE_MIN);
-    expect(outcome.toleranceAdded).toBe(0);
-  });
+    const normal = breathing.applySpray(false);
+    expect(normal.airAdded).toBe(GameConfig.SPRAY_AIR_RECOVERY);
+    expect(breathing.air).toBe(75);
 
-  it('penalizes Panic Spraying (>60%) with +0.2x tolerance capped at 2.5x, reduced 40% by Menthol Nozzle', () => {
-    const breathing = new BreathingSystem();
-    breathing.air = 75;
+    breathing.air = 15;
+    const upgraded = breathing.applySpray(true);
+    expect(upgraded.airAdded).toBe(
+      GameConfig.SPRAY_AIR_RECOVERY + GameConfig.MENTHOL_NOZZLE_AIR_BONUS
+    );
+    expect(breathing.air).toBe(90);
 
-    const panic1 = breathing.applySpray(false);
-    expect(panic1.quality).toBe('panic');
-    expect(breathing.air).toBe(100);
-    expect(breathing.tolerance).toBeCloseTo(1.2, 4);
-
-    // With Premium Menthol Nozzle (40% reduction -> +0.12x)
+    // Capped at 100%
     breathing.air = 80;
-    const panic2 = breathing.applySpray(true);
-    expect(panic2.quality).toBe('panic');
-    expect(panic2.toleranceAdded).toBeCloseTo(0.12, 4);
-    expect(breathing.tolerance).toBeCloseTo(1.32, 4);
-
-    // Ensure cap at 2.5x
-    for (let i = 0; i < 15; i++) {
-      breathing.air = 85;
-      breathing.applySpray(false);
-    }
-    expect(breathing.tolerance).toBe(GameConfig.TOLERANCE_MAX);
+    const capped = breathing.applySpray(false);
+    expect(capped.airAdded).toBe(20);
+    expect(breathing.air).toBe(100);
   });
 
-  it('decays tolerance back toward 1.0x after 10+ seconds without spraying', () => {
-    const breathing = new BreathingSystem();
-    breathing.tolerance = 1.6;
-    breathing.timeSinceLastSpray = 0;
-
-    // First 9 seconds: no decay yet
-    breathing.update(9.0, 0);
-    expect(breathing.tolerance).toBeCloseTo(1.6, 4);
-
-    // After 10s threshold: tolerance begins decaying
-    breathing.update(2.0, 0);
-    expect(breathing.tolerance).toBeLessThan(1.6);
-  });
-
-  it('freezes drain during Hot Tea and resets tolerance with Muconasal Plus', () => {
+  it('freezes drain during Hot Tea and restores 100% Air with Muconasal Plus', () => {
     const breathing = new BreathingSystem();
     breathing.air = 50;
-    breathing.tolerance = 1.8;
 
     breathing.applyHotTeaFreeze(10);
     breathing.update(3.0, 500);
@@ -85,6 +57,5 @@ describe('BreathingSystem', () => {
 
     breathing.applyMuconasalPlus();
     expect(breathing.air).toBe(100);
-    expect(breathing.tolerance).toBe(1.0);
   });
 });

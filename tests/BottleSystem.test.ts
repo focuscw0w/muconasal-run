@@ -4,15 +4,15 @@ import { BottleSystem } from '../src/systems/BottleSystem';
 import { BreathingSystem } from '../src/systems/BreathingSystem';
 
 describe('BottleSystem', () => {
-  it('supports 6 standard puffs and 12 puffs with Cargo Pants upgrade', () => {
+  it('supports 3 standard puffs and 6 puffs with Cargo Pants upgrade', () => {
     const bottle = new BottleSystem();
     bottle.reset({ cargoPants: false, doubleNostril: false, mentholNozzle: false });
     expect(bottle.maxPuffs).toBe(GameConfig.DEFAULT_MAX_PUFFS);
-    expect(bottle.puffs).toBe(6);
+    expect(bottle.puffs).toBe(3);
 
     bottle.reset({ cargoPants: true, doubleNostril: false, mentholNozzle: false });
     expect(bottle.maxPuffs).toBe(GameConfig.CARGO_PANTS_MAX_PUFFS);
-    expect(bottle.puffs).toBe(12);
+    expect(bottle.puffs).toBe(6);
   });
 
   it('triggers Double-Nostril Combo on double-tap when unlocked, spending 2 puffs total', () => {
@@ -23,14 +23,14 @@ describe('BottleSystem', () => {
 
     const first = bottle.triggerPress(breathing);
     expect(first.type).toBe('spray');
-    expect(bottle.puffs).toBe(5);
+    expect(bottle.puffs).toBe(2);
     expect(bottle.isDoubleTapArmed).toBe(true);
 
     // Second tap inside double-tap window upgrades into combo dash
     bottle.update(0.1);
     const second = bottle.triggerPress(breathing);
     expect(second.type).toBe('doubleNostrilCombo');
-    expect(bottle.puffs).toBe(4);
+    expect(bottle.puffs).toBe(1);
     expect(bottle.isDoubleTapArmed).toBe(false);
   });
 
@@ -56,7 +56,7 @@ describe('BottleSystem', () => {
 
     // Refilling re-enables full capacity and desperation shake
     bottle.refill();
-    expect(bottle.puffs).toBe(6);
+    expect(bottle.puffs).toBe(3);
     expect(bottle.desperationUsedForCurrentBottle).toBe(false);
   });
 });
