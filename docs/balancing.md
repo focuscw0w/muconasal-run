@@ -26,32 +26,26 @@
 
 ---
 
-## 2. Breathing Meter & Rebound Congestion (Tolerance)
+## 2. Breathing Meter & Spray Recovery
 
 ### Drain Curve
-$$\text{drain}(d, T) = \min(8.6,\; 4.4 + 0.0022 \cdot d) \times T \quad (\%/\text{sec})$$
+$$\text{drain}(d) = \min(8.6,\; 4.4 + 0.0022 \cdot d) \quad (\%/\text{sec})$$
 - Frozen to `0%/s` while **Hot Tea** is active (`10.0s`).
 - **Congestion Threshold:** `1%–30%` Air (`CONGESTION_THRESHOLD = 30`).
-- **0% Air (Mouth-Breather):** **Instant Game Over** — reaching `0%` air immediately ends the run (trigger Desperation Shake while at `0` puffs *before* air hits `0%`).
+- **0% Air (Mouth-Breather):** **Instant Game Over** — reaching `0%` air immediately ends the run.
 
-### Spray Tiers & Tolerance (`1.0x` to `2.5x`)
-
-| Current Air | Classification | Air Restored | Tolerance Delta |
-| :--- | :--- | :--- | :--- |
-| `< 35%` | **Smart Spray** | `+65%` (capped at `100%`) | `+0.0x` |
-| `35% – 60%` | **Normal Spray** | `+50%` (capped at `100%`) | `+0.0x` |
-| `> 60%` | **Panic Spray** | To `100%` | `+0.20x` (`+0.12x` with Premium Menthol Nozzle) |
-
-- **Tolerance Cooldown:** After `10.0s` without spraying (`TOLERANCE_COOLDOWN_DELAY`), tolerance decays at `-0.08x/s` back toward `1.0x`.
-- **Muconasal Plus:** Resets tolerance immediately to `1.0x` and restores `100%` Air.
+### Spray Recovery (No Tolerance Penalty)
+- **Standard Spray:** Restores **`+55%` Air** (`SPRAY_AIR_RECOVERY = 55`, capped at `100%`).
+- **With Premium Menthol Nozzle:** Restores **`+75%` Air** (`+20%` bonus per puff).
+- **Muconasal Plus:** Restores `100%` Air immediately + `4.0s` Menthol Speed Boost.
 
 ---
 
 ## 3. Bottle Ammo, Combo & Desperation Shake
 
-- **Default Capacity:** `6` puffs (`12` puffs with **Cargo Pants**).
+- **Default Capacity:** `3` puffs (`6` puffs with **Cargo Pants**).
 - **Double-Nostril Combo:** When unlocked, tapping Spray a second time within `0.30s` spends `1` extra puff (`2` total) for a `2.0s` invincible smash dash.
-- **Desperation Shake (at `0` puffs):** Mashing the vibrating `SHAKE!` button `4` times yields `+18%` Air once per empty bottle. Collecting a **Backup Bottle** refills ammo and resets the shake allowance.
+- **Desperation Shake (at `0` puffs):** Mashing the vibrating `POTRAS!` button `4` times yields `+18%` Air once per empty bottle. Collecting a **Backup Bottle** refills ammo and resets the shake allowance.
 
 ---
 
@@ -80,7 +74,7 @@ Clearing a map's target distance awards its Clear Bonus and unlocks the next map
 
 ### Pickups & Boyfriend NPC
 - **Pickup Interval:** `2.1s–3.4s`.
-  - **Backup Bottle:** `25%` chance normally, boosted to `44%` when player has `≤ 2` puffs.
+  - **Backup Bottle:** `28%` chance normally, boosted to `44%` when player has `≤ 1` puff.
   - **Muconasal Plus (Rare):** `10%` of pickup spawns (high arc) + `22%` bonus chance above Closed Pharmacy Signs.
   - **Hot Tea (Uncommon):** `14%` of pickup spawns (`10s` drain freeze).
   - **Pack of Tissues (Common):** `30%` of pickup spawns (passive sneeze shield).
@@ -119,9 +113,9 @@ Equipping a vehicle replaces walking with driving; active dogs ride inside with 
 ### Shop Upgrades (`GameConfig.UPGRADES`)
 | Upgrade ID | Name | Cost | Effect |
 | :--- | :--- | :--- | :--- |
-| `cargoPants` | Cargo Pants | `250 pts` | Carry up to 2 bottles (`12` puffs max) |
+| `cargoPants` | Cargo Pants | `250 pts` | Carry up to 2 bottles (`6` puffs max) |
 | `doubleNostril` | Double-Nostril Combo | `500 pts` | Double-tap Spray (2 puffs) → 2s invincible smash dash |
-| `mentholNozzle` | Premium Menthol Nozzle | `800 pts` | `-40%` tolerance penalty on panic sprays (`+0.12x` vs `+0.20x`) |
+| `mentholNozzle` | Premium Menthol Nozzle | `800 pts` | `+20%` extra Air per spray (`+75%` instead of `+55%`) |
 
 ### Custom Skins (`GameConfig.SKINS`)
 | Skin ID | Slovak Name | Cost |
