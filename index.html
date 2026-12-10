@@ -78,11 +78,6 @@
               </div>
             </div>
 
-            <div class="level-section">
-              <div id="level-section-caption" class="section-caption">VYBER MAPU / LEVEL</div>
-              <div id="level-selector" class="level-grid"></div>
-            </div>
-
             <div class="menu-actions">
               <button id="btn-play" class="primary-btn" type="button">HRAŤ</button>
               <button id="btn-shop" class="shop-open-btn" type="button">OBCHOD</button>
@@ -125,6 +120,23 @@
         </div>
       </div>
 
+      <!-- Map / Level Selector Modal (Opens when clicking PLAY) -->
+      <div id="maps-overlay" class="overlay hidden">
+        <div class="panel maps-panel">
+          <div class="wood-ribbon">
+            <h2 id="maps-title">Vyber mapu</h2>
+            <p id="maps-tagline" class="ribbon-sub">Ťukni na mapu a okamžite vybehni!</p>
+          </div>
+          <div class="panel-body">
+            <div id="maps-grid" class="maps-grid"></div>
+            <div class="maps-footer">
+              <button id="btn-maps-close" class="secondary-btn" type="button">SPÄŤ</button>
+              <button id="btn-maps-start" class="primary-btn hidden" type="button">▶ ŠTART</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Rules / How to Play Modal -->
       <div id="rules-overlay" class="overlay hidden">
         <div class="panel rules-panel">
@@ -133,6 +145,12 @@
             <p id="rules-tagline" class="ribbon-sub">Ako prežiť dovolenkový beh s upchatým nosom:</p>
           </div>
           <div class="panel-body">
+            <div class="rules-intro">
+              <h3 id="rules-intro-title">🎯 O čom je hra?</h3>
+              <p id="rules-intro-body">
+                Si na dovolenke, ale trápi ťa upchatý nos! Tvojou úlohou je dobehnúť až do cieľa mapy – vyhýbaj sa prekážkam, včas používaj Muconasal, aby ti vzduch neklesol na 0 %, a zbieraj peniaze (✦).
+              </p>
+            </div>
             <div id="rules-grid" class="rules-grid"></div>
             <div class="shop-footer">
               <button id="btn-rules-close" class="primary-btn" type="button">ROZUMIEM!</button>

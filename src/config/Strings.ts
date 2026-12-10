@@ -26,7 +26,6 @@ export const Strings = {
     tagline: 'Prebehni Krétu a Antalyu, vyhni sa peľu a vezmi so sebou Bennyho a Maxa.',
     bestLabel: 'REKORD',
     pointsLabel: 'BODY',
-    selectMapCaption: 'VYBER MAPU / LEVEL',
     goalPrefix: (meters: number) => `Cieľ: ${meters} m`,
     lockedHint: 'Prejdi predošlý level',
     endlessTitle: '∞ Nekonečný režim',
@@ -59,9 +58,24 @@ export const Strings = {
     menuBtn: 'HLAVNÉ MENU',
   },
 
+  maps: {
+    title: 'Vyber mapu',
+    tagline: 'Vyber si mapu a klikni na ŠTART!',
+    completedBadge: '✓ PREJDENÉ',
+    selectedBadge: '★ VYBRANÉ',
+    lockedBadge: '🔒 ZAMKNUTÉ',
+    bonusPrefix: (pts: number) => `Bonus: +${pts} b.`,
+    endlessDesc: 'Plynule prechádzaj všetkými mapami dokola a prekonaj svoj rekord.',
+    startBtn: '▶ ŠTART',
+    closeBtn: 'SPÄŤ',
+  },
+
   rules: {
     title: 'Pravidlá hry',
     tagline: 'Ako prežiť dovolenkový beh s upchatým nosom:',
+    introTitle: '🎯 O čom je hra?',
+    introBody:
+      'Si na dovolenke, ale trápi ťa upchatý nos! Tvojou úlohou je dobehnúť až do cieľa mapy – vyhýbaj sa prekážkam, včas používaj Muconasal, aby ti vzduch neklesol na 0 %, a zbieraj mince ($). Prejdi Krétu, odomkni Antalyu a v Obchode si odomkni Bennyho, Maxa, autá aj vylepšenia!',
     closeBtn: 'ROZUMIEM!',
     cards: [
       {
@@ -82,7 +96,7 @@ export const Strings = {
       {
         icon: '🐾',
         title: 'Bonusy, priateľ a obchod',
-        body: 'Zbieraj čaj (mrazí vzduch), Muconasal Plus, spreje a peniaze (✦). V Obchode odomkneš Bennyho, Maxa, autá, Verstappena aj Tesco uniformu!',
+        body: 'Zbieraj čaj (mrazí vzduch), Muconasal Plus, spreje a zlaté mince ($). V Obchode odomkneš Bennyho, Maxa, autá, Verstappena aj Tesco uniformu!',
       },
     ],
   },

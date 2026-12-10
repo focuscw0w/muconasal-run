@@ -44,6 +44,7 @@ export class OverlayManager {
   private readonly hudControls: HTMLElement;
   private readonly touchControls: HTMLElement;
   private readonly menuOverlay: HTMLElement;
+  private readonly mapsOverlay: HTMLElement;
   private readonly rulesOverlay: HTMLElement;
   private readonly pauseOverlay: HTMLElement;
   private readonly victoryOverlay: HTMLElement;
@@ -52,7 +53,8 @@ export class OverlayManager {
 
   private readonly menuBestEl: HTMLElement;
   private readonly menuCurrencyEl: HTMLElement;
-  private readonly levelSelectorEl: HTMLElement;
+  private readonly mapsGridEl: HTMLElement;
+  private readonly btnMapsStart: HTMLButtonElement;
   private readonly btnMute: HTMLButtonElement;
   private readonly btnMenuMute: HTMLButtonElement;
 
@@ -86,6 +88,7 @@ export class OverlayManager {
   private readonly handlers: OverlayHandlers;
 
   private activeShopTab: ShopTabId = 'dogs';
+  private pendingMapSelection: PlayModeId | null = null;
   private lastSpraySignature = '';
 
   constructor(storage: StorageManager, handlers: OverlayHandlers) {
@@ -96,6 +99,7 @@ export class OverlayManager {
     this.hudControls = this.mustGet('hud-controls');
     this.touchControls = this.mustGet('touch-controls');
     this.menuOverlay = this.mustGet('menu-overlay');
+    this.mapsOverlay = this.mustGet('maps-overlay');
     this.rulesOverlay = this.mustGet('rules-overlay');
     this.pauseOverlay = this.mustGet('pause-overlay');
     this.victoryOverlay = this.mustGet('victory-overlay');
@@ -107,7 +111,8 @@ export class OverlayManager {
 
     this.menuBestEl = this.mustGet('menu-best');
     this.menuCurrencyEl = this.mustGet('menu-currency');
-    this.levelSelectorEl = this.mustGet('level-selector');
+    this.mapsGridEl = this.mustGet('maps-grid');
+    this.btnMapsStart = this.mustGet<HTMLButtonElement>('btn-maps-start');
     this.btnMute = this.mustGet<HTMLButtonElement>('btn-mute');
     this.btnMenuMute = this.mustGet<HTMLButtonElement>('btn-menu-mute');
 
@@ -165,7 +170,6 @@ export class OverlayManager {
     this.mustGet('menu-tagline').textContent = Strings.menu.tagline;
     this.mustGet('menu-best-label').textContent = Strings.menu.bestLabel;
     this.mustGet('menu-points-label').textContent = Strings.menu.pointsLabel;
-    this.mustGet('level-section-caption').textContent = Strings.menu.selectMapCaption;
     this.mustGet('btn-play').textContent = Strings.menu.playBtn;
     this.mustGet('btn-shop').textContent = Strings.menu.shopBtn;
     this.mustGet('btn-rules').textContent = Strings.menu.rulesBtn;
@@ -208,8 +212,15 @@ export class OverlayManager {
     this.mustGet('shop-points-label').textContent = Strings.shop.pointsLabel;
     this.mustGet('btn-shop-close').textContent = Strings.shop.doneBtn;
 
+    this.mustGet('maps-title').textContent = Strings.maps.title;
+    this.mustGet('maps-tagline').textContent = Strings.maps.tagline;
+    this.mustGet('btn-maps-close').textContent = Strings.maps.closeBtn;
+    this.btnMapsStart.textContent = Strings.maps.startBtn;
+
     this.mustGet('rules-title').textContent = Strings.rules.title;
     this.mustGet('rules-tagline').textContent = Strings.rules.tagline;
+    this.mustGet('rules-intro-title').textContent = Strings.rules.introTitle;
+    this.mustGet('rules-intro-body').textContent = Strings.rules.introBody;
     this.mustGet('btn-rules-close').textContent = Strings.rules.closeBtn;
     this.renderRulesCards();
   }
@@ -233,7 +244,7 @@ export class OverlayManager {
   }
 
   private bindButtons(): void {
-    this.mustGet('btn-play').addEventListener('click', () => this.handlers.onPlay());
+    this.mustGet('btn-play').addEventListener('click', () => this.openMaps());
     this.mustGet('btn-retry').addEventListener('click', () => this.handlers.onRetry());
     this.btnNextLevel.addEventListener('click', () => this.handlers.onNextLevel());
     this.mustGet('btn-vic-retry').addEventListener('click', () => this.handlers.onRetry());
@@ -250,6 +261,8 @@ export class OverlayManager {
     this.mustGet('btn-shop').addEventListener('click', () => this.openShop());
     this.mustGet('btn-go-shop').addEventListener('click', () => this.openShop());
     this.mustGet('btn-shop-close').addEventListener('click', () => this.closeShop());
+    this.mustGet('btn-maps-close').addEventListener('click', () => this.closeMaps());
+    this.btnMapsStart.addEventListener('click', () => this.startSelectedMap());
     this.mustGet('btn-rules').addEventListener('click', () => this.openRules());
     this.mustGet('btn-rules-close').addEventListener('click', () => this.closeRules());
   }
@@ -266,6 +279,7 @@ export class OverlayManager {
   public showMenu(): void {
     this.refreshMenuStats();
     this.menuOverlay.classList.remove('hidden');
+    this.mapsOverlay.classList.add('hidden');
     this.rulesOverlay.classList.add('hidden');
     this.pauseOverlay.classList.add('hidden');
     this.victoryOverlay.classList.add('hidden');
@@ -278,6 +292,7 @@ export class OverlayManager {
 
   public showPlaying(): void {
     this.menuOverlay.classList.add('hidden');
+    this.mapsOverlay.classList.add('hidden');
     this.rulesOverlay.classList.add('hidden');
     this.pauseOverlay.classList.add('hidden');
     this.victoryOverlay.classList.add('hidden');
@@ -411,6 +426,27 @@ export class OverlayManager {
     this.refreshMenuStats();
   }
 
+  public openMaps(): void {
+    this.pendingMapSelection = null;
+    this.btnMapsStart.classList.add('hidden');
+    this.renderMapsModal();
+    this.mapsOverlay.classList.remove('hidden');
+  }
+
+  public closeMaps(): void {
+    this.pendingMapSelection = null;
+    this.btnMapsStart.classList.add('hidden');
+    this.mapsOverlay.classList.add('hidden');
+    this.refreshMenuStats();
+  }
+
+  private startSelectedMap(): void {
+    if (!this.pendingMapSelection) return;
+    this.handlers.onSelectMode(this.pendingMapSelection);
+    this.mapsOverlay.classList.add('hidden');
+    this.handlers.onPlay();
+  }
+
   public openRules(): void {
     this.rulesOverlay.classList.remove('hidden');
   }
@@ -422,47 +458,96 @@ export class OverlayManager {
   public refreshMenuStats(): void {
     this.menuBestEl.textContent = Strings.units.meters(this.storage.getBestDistance());
     this.menuCurrencyEl.textContent = `${this.storage.getCurrency()}`;
-    this.renderLevelSelector();
   }
 
-  private renderLevelSelector(): void {
-    const selected = this.storage.getSelectedMode();
-    this.levelSelectorEl.innerHTML = '';
+  private renderMapsModal(): void {
+    this.mapsGridEl.innerHTML = '';
 
     for (const zone of GameConfig.ZONES) {
       const unlocked = this.storage.isLevelUnlocked(zone.id);
       const completed = this.storage.isLevelCompleted(zone.id);
-      const isSelected = selected === zone.id;
+      const isSelected = this.pendingMapSelection === zone.id;
 
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `level-pill${isSelected ? ' selected' : ''}${unlocked ? '' : ' locked'}`;
-      btn.disabled = !unlocked;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `map-card${completed ? ' completed' : ''}${isSelected ? ' selected' : ''}${unlocked ? '' : ' locked'}`;
+      card.disabled = !unlocked;
 
-      const statusIcon = !unlocked ? '🔒 ' : completed ? '✓ ' : '';
-      btn.innerHTML = `
-        <span class="level-pill-title">${statusIcon}${zone.shortName}</span>
-        <span class="level-pill-sub">${unlocked ? Strings.menu.goalPrefix(zone.targetMeters) : Strings.menu.lockedHint}</span>
+      const banner = document.createElement('div');
+      banner.className = 'map-card-banner';
+      banner.style.background = `linear-gradient(180deg, ${zone.skyTop} 0%, ${zone.skyBottom} 72%, ${zone.groundTop} 100%)`;
+
+      if (completed) {
+        const compPill = document.createElement('span');
+        compPill.className = 'map-status-pill completed-pill';
+        compPill.textContent = Strings.maps.completedBadge;
+        banner.appendChild(compPill);
+      }
+      if (isSelected) {
+        const selPill = document.createElement('span');
+        selPill.className = 'map-status-pill selected-pill';
+        selPill.textContent = Strings.maps.selectedBadge;
+        banner.appendChild(selPill);
+      } else if (!unlocked) {
+        const lockPill = document.createElement('span');
+        lockPill.className = 'map-status-pill locked-pill';
+        lockPill.textContent = Strings.maps.lockedBadge;
+        banner.appendChild(lockPill);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'map-card-body';
+      body.innerHTML = `
+        <span class="map-card-title">${zone.shortName}</span>
+        <span class="map-card-meta">${
+          unlocked
+            ? `${Strings.menu.goalPrefix(zone.targetMeters)} • ${Strings.maps.bonusPrefix(zone.clearBonusPoints)}`
+            : Strings.menu.lockedHint
+        }</span>
       `;
-      btn.addEventListener('click', () => {
+
+      card.append(banner, body);
+      card.addEventListener('click', () => {
+        this.pendingMapSelection = zone.id;
         this.handlers.onSelectMode(zone.id);
-        this.renderLevelSelector();
+        this.btnMapsStart.classList.remove('hidden');
+        this.renderMapsModal();
       });
-      this.levelSelectorEl.appendChild(btn);
+      this.mapsGridEl.appendChild(card);
     }
 
-    const endlessBtn = document.createElement('button');
-    endlessBtn.type = 'button';
-    endlessBtn.className = `level-pill${selected === 'endless' ? ' selected' : ''}`;
-    endlessBtn.innerHTML = `
-      <span class="level-pill-title">${Strings.menu.endlessTitle}</span>
-      <span class="level-pill-sub">${Strings.menu.endlessSubtitle}</span>
+    // Endless Mode card
+    const isEndlessSelected = this.pendingMapSelection === 'endless';
+    const endlessCard = document.createElement('button');
+    endlessCard.type = 'button';
+    endlessCard.className = `map-card${isEndlessSelected ? ' selected' : ''}`;
+
+    const endlessBanner = document.createElement('div');
+    endlessBanner.className = 'map-card-banner';
+    endlessBanner.style.background =
+      'linear-gradient(135deg, #1d70b8 0%, #06b6d4 45%, #4c1d59 75%, #fb923c 100%)';
+    if (isEndlessSelected) {
+      const selPill = document.createElement('span');
+      selPill.className = 'map-status-pill selected-pill';
+      selPill.textContent = Strings.maps.selectedBadge;
+      endlessBanner.appendChild(selPill);
+    }
+
+    const endlessBody = document.createElement('div');
+    endlessBody.className = 'map-card-body';
+    endlessBody.innerHTML = `
+      <span class="map-card-title">${Strings.menu.endlessTitle}</span>
+      <span class="map-card-meta">${Strings.maps.endlessDesc}</span>
     `;
-    endlessBtn.addEventListener('click', () => {
+
+    endlessCard.append(endlessBanner, endlessBody);
+    endlessCard.addEventListener('click', () => {
+      this.pendingMapSelection = 'endless';
       this.handlers.onSelectMode('endless');
-      this.renderLevelSelector();
+      this.btnMapsStart.classList.remove('hidden');
+      this.renderMapsModal();
     });
-    this.levelSelectorEl.appendChild(endlessBtn);
+    this.mapsGridEl.appendChild(endlessCard);
   }
 
   private renderShop(): void {

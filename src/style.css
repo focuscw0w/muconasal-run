@@ -138,6 +138,30 @@ body,
   text-align: left;
 }
 
+.rules-intro {
+  background: #fef3c7;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 10px 13px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 0 rgba(59, 35, 20, 0.28);
+}
+
+.rules-intro h3 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--wood-dark);
+  margin-bottom: 3px;
+}
+
+.rules-intro p {
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.38;
+}
+
 .rules-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -307,65 +331,113 @@ body,
   line-height: 1.15;
 }
 
-/* Map / Level Selector */
-.level-section {
-  margin: 8px 0 10px;
+/* Scalable Map Picker Modal (PLAY -> Choose Level) */
+.maps-panel {
+  width: min(720px, 95vw);
+  text-align: left;
 }
 
-.section-caption {
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--wood-dark);
-  margin-bottom: 6px;
-}
-
-.level-grid {
+.maps-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
 }
 
-.level-pill {
+.map-card {
   background: #fffdf5;
   border: 3px solid var(--ink);
-  border-radius: 14px;
-  padding: 8px 10px;
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 0;
   color: var(--ink);
+  text-align: left;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-  text-align: left;
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
 }
 
-.level-pill.selected {
-  background: #bbf7d0;
-  border-color: #14532d;
-  box-shadow: 0 4px 0 #14532d;
+/* Distinct celebratory background for finished maps */
+.map-card.completed {
+  background: linear-gradient(155deg, #fef08a 0%, #fde68a 50%, #d1fae5 100%);
+  border-color: #92400e;
+  box-shadow: 0 5px 0 #92400e;
 }
 
-.level-pill.locked {
+.map-card.selected {
+  outline: 3.5px solid #16a34a;
+  outline-offset: 2px;
+}
+
+.map-card.locked {
   background: #e7dcc4;
   color: #786652;
-  opacity: 0.72;
+  opacity: 0.74;
   cursor: not-allowed;
   box-shadow: 0 3px 0 rgba(59, 35, 20, 0.45);
 }
 
-.level-pill-title {
+.map-card-banner {
+  height: 36px;
+  border-bottom: 3px solid var(--ink);
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.map-card-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.map-card-title {
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: 1.05rem;
   font-weight: 800;
+  color: var(--ink);
   line-height: 1.1;
 }
 
-.level-pill-sub {
-  font-size: 0.72rem;
-  color: var(--ink-soft);
+.map-card-meta {
+  font-size: 0.78rem;
   font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.map-status-pill {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: #fffdf5;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.map-status-pill.completed-pill {
+  background: #4ade80;
+  color: #052e16;
+}
+
+.map-status-pill.selected-pill {
+  background: #fde047;
+  color: var(--ink);
+}
+
+.map-status-pill.locked-pill {
+  background: #d6c8ad;
+  color: #5c4d3c;
+}
+
+@media (max-width: 600px) {
+  .maps-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Juicy 3D Arcade Buttons */
@@ -846,6 +918,14 @@ button:not(:disabled):active {
 .shop-footer {
   margin-top: 12px;
   text-align: right;
+}
+
+.maps-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
 }
 
 @media (max-width: 600px) {
