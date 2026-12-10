@@ -2,8 +2,9 @@
 node_modules/
 dist/
 
-# Personal reference photos (kept local)
+# Personal reference photos & local prompt notes
 reference-photos/
+commit-prompt.txt
 
 # Environment & logs
 .env
