@@ -348,7 +348,7 @@ export class HudRenderer {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#b45309';
       ctx.font = `900 20px ${CANVAS_FONT_FAMILY}`;
-      ctx.fillText(`✦ ${goldenTissues}`, x + w * 0.5, 37);
+      ctx.fillText(`$ ${goldenTissues}`, x + w * 0.5, 37);
 
       ctx.fillStyle = '#6b442a';
       ctx.font = `900 10px ${CANVAS_FONT_FAMILY}`;
@@ -366,7 +366,7 @@ export class HudRenderer {
 
       ctx.fillStyle = '#b45309';
       ctx.font = `900 12px ${CANVAS_FONT_FAMILY}`;
-      ctx.fillText(`✦ ${goldenTissues}  •  ${zoneName}`, x + 14, 55, w - 24);
+      ctx.fillText(`$ ${goldenTissues}  •  ${zoneName}`, x + 14, 55, w - 24);
     }
   }
 
