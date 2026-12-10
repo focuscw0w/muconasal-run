@@ -92,4 +92,4 @@ After every major feature, balance pass, or architectural change, update:
   2. `npm test` passes 100%.
   3. Live browser check (desktop landscape + portrait orientation guard + zero console/404 errors).
   4. `docs/assets.md`, `docs/balancing.md`, and `docs/development.md` updated.
-- **Release:** Production bundle is emitted to `dist/` via `npm run build` with relative base (`./`) for direct static hosting.
+- **Release (GitHub Pages):** Pushing to `main` triggers `.github/workflows/deploy.yml`, which runs `npm ci`, `npm test`, and `npm run build` (using `base: './'`) and publishes `dist/` to GitHub Pages automatically. Enable **Settings → Pages → Source: GitHub Actions** once in the GitHub repository.
