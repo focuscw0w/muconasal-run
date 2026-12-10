@@ -213,11 +213,10 @@ export class GameEngine implements PlayerEventSink {
 
     const startZone = this.parallax.getZoneAtDistance(0, this.lockedLevelId);
     this.currentZoneId = startZone.id;
-    const bannerLabel =
-      this.levelTargetMeters !== null
-        ? Strings.hud.levelBanner(startZone.levelNumber, startZone.name, this.levelTargetMeters)
-        : Strings.hud.endlessBanner(startZone.name);
-    this.hud.showZoneBanner(bannerLabel);
+    // Only show a floating banner in Endless mode (Level mode already shows the map name cleanly in the Goal bar)
+    if (this.levelTargetMeters === null) {
+      this.hud.showZoneBanner(Strings.hud.endlessBanner(startZone.name));
+    }
 
     if (this.activeDogs.length > 0) {
       this.audio.play('bark');
@@ -295,28 +294,12 @@ export class GameEngine implements PlayerEventSink {
     if (result.type === 'spray') {
       this.player.triggerSprayAnim();
       this.audio.play('spray');
-      if (result.outcome.quality === 'smart') {
-        this.showCallout(
-          Strings.callouts.smartSpray(result.outcome.airAdded),
-          this.player.x + 24,
-          this.player.y - 16,
-          '#5eead4'
-        );
-      } else if (result.outcome.quality === 'panic') {
-        this.showCallout(
-          Strings.callouts.panicSpray(result.outcome.toleranceAdded.toFixed(2)),
-          this.player.x + 24,
-          this.player.y - 16,
-          '#fbbf24'
-        );
-      } else {
-        this.showCallout(
-          Strings.callouts.normalSpray(result.outcome.airAdded),
-          this.player.x + 24,
-          this.player.y - 16,
-          '#e0f2fe'
-        );
-      }
+      this.showCallout(
+        Strings.callouts.spray(result.outcome.airAdded),
+        this.player.x + 24,
+        this.player.y - 16,
+        '#5eead4'
+      );
     } else if (result.type === 'doubleNostrilCombo') {
       this.player.activateDoubleNostrilDash();
     } else if (result.type === 'shakeProgress') {

@@ -136,29 +136,19 @@ export const GameConfig = {
   DOG_JUMP_VELOCITY: -540,
   DOG_HAZARD_HOP_DISTANCE: 105,
 
-  // Breathing Meter (0-100%) — Instant Game Over at 0%
+  // Breathing Meter (0-100%) — Instant Game Over at 0%, simple clean spraying
   AIR_MAX: 100,
   AIR_START: 100,
   CONGESTION_THRESHOLD: 30, // 1% to 30% = Congested
   AIR_BASE_DRAIN_PER_SEC: 4.4,
   AIR_DRAIN_SCALE_PER_METER: 0.0022,
   AIR_MAX_BASE_DRAIN_PER_SEC: 8.6,
-
-  // Rebound Congestion (Tolerance System)
-  TOLERANCE_MIN: 1.0,
-  TOLERANCE_MAX: 2.5,
-  SMART_SPRAY_THRESHOLD: 35, // under 35% Air
-  SMART_SPRAY_RECOVERY: 65, // +65% Air, 0 tolerance penalty
-  MID_SPRAY_RECOVERY: 50, // 35%-60% Air, 0 tolerance penalty
-  PANIC_SPRAY_THRESHOLD: 60, // above 60% Air -> Air to 100% + penalty
-  PANIC_TOLERANCE_PENALTY: 0.2,
-  MENTHOL_NOZZLE_PENALTY_REDUCTION: 0.4, // 40% reduction -> +0.12x
-  TOLERANCE_COOLDOWN_DELAY: 10.0, // 10+ seconds without spraying
-  TOLERANCE_DECAY_PER_SEC: 0.08,
+  SPRAY_AIR_RECOVERY: 55, // +55% Air per spray
+  MENTHOL_NOZZLE_AIR_BONUS: 20, // +20% extra Air per spray (+75% total)
 
   // Bottle Ammo, Double-Nostril Combo & Desperation Shake
-  DEFAULT_MAX_PUFFS: 6,
-  CARGO_PANTS_MAX_PUFFS: 12,
+  DEFAULT_MAX_PUFFS: 3,
+  CARGO_PANTS_MAX_PUFFS: 6,
   DOUBLE_TAP_WINDOW_SECONDS: 0.3,
   DOUBLE_NOSTRIL_COST: 2,
   DOUBLE_NOSTRIL_DURATION: 2.0,

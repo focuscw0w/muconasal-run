@@ -246,8 +246,8 @@ export class SpawnerSystem {
     const x = GameConfig.SPAWN_X + 60;
     const roll = Math.random();
 
-    // Help players running low on bottle puffs find a Backup Bottle more reliably
-    const bottleChance = currentPuffs <= 2 ? 0.44 : 0.25;
+    // Help players running low on bottle puffs (<=1 puff) find a Backup Bottle reliably
+    const bottleChance = currentPuffs <= 1 ? 0.44 : 0.28;
 
     if (roll < bottleChance) {
       const bottle = this.backupBottlePool.acquire();

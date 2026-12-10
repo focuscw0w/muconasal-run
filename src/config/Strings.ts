@@ -32,7 +32,8 @@ export const Strings = {
     endlessTitle: '∞ Nekonečný režim',
     endlessSubtitle: 'Kréta → Antalya dokola',
     playBtn: 'HRAŤ',
-    shopBtn: 'OBCHOD A PSÍKY',
+    shopBtn: 'OBCHOD',
+    rulesBtn: '📖 PRAVIDLÁ',
     soundOnBtn: '🔊 ZVUK ZAP.',
     soundOffBtn: '🔇 ZVUK VYP.',
     controlsLine1:
@@ -58,6 +59,34 @@ export const Strings = {
     menuBtn: 'HLAVNÉ MENU',
   },
 
+  rules: {
+    title: 'Pravidlá hry',
+    tagline: 'Ako prežiť dovolenkový beh s upchatým nosom:',
+    closeBtn: 'ROZUMIEM!',
+    cards: [
+      {
+        icon: '💨',
+        title: 'Dýchanie a cieľ',
+        body: 'Vzduch stále ubúda. Pod 30 % sa ti upchá nos (spomalíš a zahmlí sa obraz), pri 0 % beh končí. Dobehni do cieľa mapy!',
+      },
+      {
+        icon: '💧',
+        title: 'Nosový sprej a potrasenie',
+        body: 'Fľaštička má len 3 streky (+55 % vzduchu každý), tak nimi šetri! Keď dôjdu, 4× stlač POTRAS! pre núdzový zvyšok a hľadaj náhradný sprej.',
+      },
+      {
+        icon: '🤧',
+        title: 'Prekážky a kýchanie',
+        body: 'Pod peľom sa skrč, klímu a zatvorenú lekáreň preskoč. Pri cibuli či prachu 3× rýchlo ťukni na VYDRŽ TO! (vreckovka ťa zachráni sama).',
+      },
+      {
+        icon: '🐾',
+        title: 'Bonusy, priateľ a obchod',
+        body: 'Zbieraj čaj (mrazí vzduch), Muconasal Plus, spreje a peniaze (✦). V Obchode odomkneš Bennyho, Maxa, autá, Verstappena aj Tesco uniformu!',
+      },
+    ],
+  },
+
   victory: {
     badge: 'MAPA PREJDENÁ!',
     titleCleared: (zoneName: string) => `${zoneName} – prejdené!`,
@@ -71,7 +100,7 @@ export const Strings = {
     nextLevelBtn: (shortName: string) => `ĎALEJ: ${shortName.toUpperCase()}`,
     playEndlessBtn: 'HRAŤ NEKONEČNÝ',
     replayBtn: 'ZNOVA',
-    shopBtn: 'OBCHOD A PSÍKY',
+    shopBtn: 'OBCHOD',
     menuBtn: 'MENU',
   },
 
@@ -86,7 +115,7 @@ export const Strings = {
     bestLabel: 'REKORD',
     endlessSuffix: (zoneName: string) => `${zoneName} (Nekonečný)`,
     retryBtn: 'BEŽAŤ ZNOVA',
-    shopBtn: 'OBCHOD A PSÍKY',
+    shopBtn: 'OBCHOD',
     menuBtn: 'MENU',
   },
 
@@ -141,11 +170,14 @@ export const Strings = {
     teaFrozen: (sec: number) => `☕ ČAJ MRAZÍ (${sec} s)`,
     congested: (pct: number) => `UPCHATÝ NOS! ${pct} %`,
     air: (pct: number) => `VZDUCH ${pct} %`,
-    reboundDrain: (tol: string) => `SPÄTNÝ ÚBYTOK: ${tol}×`,
-    smartSprayTip: 'CHYTRÝ STREK <35 % = BEZ TRESTU',
+    airSubCongested: 'POZOR! POUŽI SPREJ!',
+    airSubNormal: 'STLAČ STREK KEĎ DOCHÁDZA VZDUCH',
+    airSubFrozen: 'VZDUCH TERAZ NEUBÚDA',
     bottleShake: 'POTRAS!',
     bottlePuffs: 'STREKY',
-    goalProgress: (current: number, target: number) => `CIEĽ ${current} m / ${target} m`,
+    goalProgress: (zoneName: string, current: number, target: number) =>
+      `${zoneName.toUpperCase()} • ${current} / ${target} m`,
+    goldenLabel: 'PENIAZE',
     buffTissues: (count: number) => `🧻 VRECKOVKY ×${count}`,
     buffDash: (sec: string) => `⚡ ŠPRINT ${sec} s`,
     buffMenthol: (sec: string) => `❄ MENTOL ${sec} s`,
@@ -157,9 +189,7 @@ export const Strings = {
   },
 
   callouts: {
-    smartSpray: (airAdded: number) => `CHYTRÝ STREK! +${airAdded} %`,
-    panicSpray: (tolAdded: string) => `PANICKÝ STREK! +${tolAdded}× ÚBYTOK`,
-    normalSpray: (airAdded: number) => `PŠŠT! +${airAdded} %`,
+    spray: (airAdded: number) => `PŠŠT! +${airAdded} % VZDUCHU`,
     shakeProgress: (taps: number, required: number) => `POTRAS! ${taps}/${required}`,
     desperationSputter: (air: number) => `ZVYŠOK! +${air} % VZDUCHU`,
     boneDry: 'ÚPLNE PRÁZDNE! NÁJDI SPREJ',
@@ -173,8 +203,8 @@ export const Strings = {
     pharmacyClosedHit: 'ZATVORENÉ! -30 % VZDUCHU',
     sorryBabeQuote: '„Prepáč láska!“',
     hazardSmashed: 'ZNIČENÉ!',
-    bottleRefill: (maxPuffs: number) => `DOPLNENÉ! ${maxPuffs} STREKOV`,
-    muconasalPlus: 'MUCONASAL PLUS! RESET TOLERANCIE',
+    bottleRefill: (maxPuffs: number) => `DOPLNENÉ! ${maxPuffs} STREKY`,
+    muconasalPlus: 'MUCONASAL PLUS! 100 % + TURBO',
     hotTea: 'HORÚCI ČAJ! VZDUCH STOJÍ 10 s',
     tissuePack: (count: number) => `VRECKOVKY ×${count}`,
     salineSpray: 'SOĽNÝ ROZTOK... +3 % (PÍSK)',
@@ -207,7 +237,7 @@ export const Strings = {
   upgrades: {
     cargoPants: {
       name: 'Kapsáče',
-      description: 'Unesieš až 2 fľaštičky nosového spreja (max. 12 strekov).',
+      description: 'Unesieš až 2 fľaštičky nosového spreja (max. 6 strekov).',
     },
     doubleNostril: {
       name: 'Dvojitý strek',
@@ -215,7 +245,7 @@ export const Strings = {
     },
     mentholNozzle: {
       name: 'Prémiová mentolová tryska',
-      description: 'Znižuje nárast tolerancie pri panickom striekaní o 40 %.',
+      description: 'Každý strek doplní o +20 % viac vzduchu (+75 % namiesto +55 %).',
     },
   },
 
