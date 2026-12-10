@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#b45309" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800;900&subset=latin-ext&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233b2314'/%3E%3Crect x='22' y='24' width='20' height='28' rx='5' fill='%2322c55e'/%3E%3Crect x='26' y='16' width='12' height='8' rx='2' fill='%23fff7e2'/%3E%3Crect x='29' y='9' width='6' height='7' rx='2' fill='%23fff7e2'/%3E%3C/svg%3E"
+    />
+    <title>Muconasal Run: Dovolenkový beh</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Herné plátno Muconasal Run"></canvas>
+
+      <!-- Lightweight Portrait Orientation Guard -->
+      <div id="rotate-overlay" class="overlay rotate-overlay hidden" role="dialog" aria-live="polite">
+        <div class="rotate-card">
+          <div class="phone-icon" aria-hidden="true">📱</div>
+          <h2 id="rotate-title">Otoč telefón</h2>
+          <p id="rotate-body">Muconasal Run sa najlepšie hrá na šírku (16:9) pre lepší výhľad na cestu.</p>
+        </div>
+      </div>
+
+      <!-- Top-Right Quick Controls during Gameplay -->
+      <div id="hud-controls" class="hud-controls hidden">
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="Prepnúť zvuk">🔊</button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="Pozastaviť hru">⏸</button>
+      </div>
+
+      <!-- In-Game Two-Thumb Action Controls -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <button id="btn-qte" class="qte-btn hidden" type="button">
+          <span id="qte-label" class="qte-label">VYDRŽ TO!</span>
+          <span id="qte-pips" class="qte-pips">○ ○ ○</span>
+          <span class="qte-bar-wrap"><span id="qte-bar" class="qte-bar"></span></span>
+        </button>
+
+        <button id="btn-spray" class="spray-btn" type="button">
+          <span id="spray-icon" class="spray-icon">💧</span>
+          <span id="spray-title" class="spray-title">STREK</span>
+          <span id="spray-sub" class="spray-sub">6 / 6</span>
+        </button>
+      </div>
+
+      <!-- Classic 2D Arcade Title / Start Overlay -->
+      <div id="menu-overlay" class="overlay menu-overlay">
+        <div class="panel menu-panel">
+          <div class="wood-ribbon">
+            <span id="menu-badge" class="badge">DOVOLENKOVÝ BEH</span>
+            <h1 class="game-title">MUCONASAL <span>RUN</span></h1>
+          </div>
+
+          <div class="panel-body">
+            <p id="menu-tagline" class="tagline">Prebehni Krétu a Antalyu, vyhni sa peľu a vezmi so sebou Bennyho a Maxa.</p>
+
+            <div class="stats-strip">
+              <div class="stat-pill">
+                <span id="menu-best-label" class="stat-label">REKORD</span>
+                <span id="menu-best" class="stat-val">0 m</span>
+              </div>
+              <div class="stat-pill gold">
+                <span id="menu-points-label" class="stat-label">BODY</span>
+                <span id="menu-currency" class="stat-val">0</span>
+              </div>
+            </div>
+
+            <div class="level-section">
+              <div id="level-section-caption" class="section-caption">VYBER MAPU / LEVEL</div>
+              <div id="level-selector" class="level-grid"></div>
+            </div>
+
+            <div class="menu-actions">
+              <button id="btn-play" class="primary-btn" type="button">HRAŤ</button>
+              <button id="btn-shop" class="shop-open-btn" type="button">OBCHOD A PSÍKY</button>
+              <button id="btn-menu-mute" class="secondary-btn icon-wide" type="button">🔊 ZVUK ZAP.</button>
+            </div>
+
+            <!-- High-Visibility Visual Control Cards -->
+            <div class="controls-board">
+              <div class="control-card">
+                <span class="ctrl-icon">⬆️</span>
+                <div class="ctrl-text">
+                  <strong id="ctrl-jump-title">SKOK</strong>
+                  <span id="ctrl-jump-desc">Ľavá strana / Medzerník</span>
+                </div>
+              </div>
+              <div class="control-card">
+                <span class="ctrl-icon">⬇️</span>
+                <div class="ctrl-text">
+                  <strong id="ctrl-duck-title">SKRČENIE</strong>
+                  <span id="ctrl-duck-desc">Potiahni nadol / ↓</span>
+                </div>
+              </div>
+              <div class="control-card">
+                <span class="ctrl-icon">💧</span>
+                <div class="ctrl-text">
+                  <strong id="ctrl-spray-title">STREK / POTRAS</strong>
+                  <span id="ctrl-spray-desc">Tlačidlo vpravo / E</span>
+                </div>
+              </div>
+              <div class="control-card">
+                <span class="ctrl-icon">🤧</span>
+                <div class="ctrl-text">
+                  <strong id="ctrl-qte-title">KÝCHANIE</strong>
+                  <span id="ctrl-qte-desc">3× ťukni VYDRŽ TO! / F</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="panel compact-panel">
+          <div class="wood-ribbon">
+            <h2 id="pause-title">Pauza</h2>
+          </div>
+          <div class="panel-body">
+            <p id="pause-tagline" class="tagline">Nadýchni sa!</p>
+            <div class="menu-actions">
+              <button id="btn-resume" class="primary-btn" type="button">POKRAČOVAŤ</button>
+              <button id="btn-pause-menu" class="secondary-btn" type="button">HLAVNÉ MENU</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete Victory Overlay -->
+      <div id="victory-overlay" class="overlay hidden">
+        <div class="panel gameover-panel">
+          <div class="wood-ribbon victory-ribbon">
+            <span id="vic-badge" class="badge">MAPA PREJDENÁ!</span>
+            <h2 id="vic-title">Mapa prejdená!</h2>
+          </div>
+          <div class="panel-body">
+            <p id="vic-subtitle" class="tagline">Čistý dych až do cieľa!</p>
+
+            <div class="summary-grid">
+              <div class="summary-box">
+                <span id="vic-distance-label" class="stat-label">VZDIALENOSŤ</span>
+                <span id="vic-distance" class="stat-val">450 m</span>
+              </div>
+              <div class="summary-box gold">
+                <span id="vic-bonus-label" class="stat-label">BONUS ZA CIEĽ</span>
+                <span id="vic-bonus" class="stat-val">+150 b.</span>
+              </div>
+              <div class="summary-box gold">
+                <span id="vic-earned-label" class="stat-label">SPOLU ZÍSKANÉ</span>
+                <span id="vic-earned" class="stat-val">+195 b.</span>
+              </div>
+              <div class="summary-box">
+                <span id="vic-next-label" class="stat-label">ĎALŠÍ CIEĽ</span>
+                <span id="vic-next" class="stat-val">2. Antalya</span>
+              </div>
+            </div>
+
+            <div class="end-actions">
+              <div class="action-row play-row">
+                <button id="btn-next-level" class="primary-btn" type="button">ĎALŠÍ LEVEL</button>
+                <button id="btn-vic-retry" class="secondary-btn" type="button">ZNOVA</button>
+              </div>
+              <div class="action-row nav-row">
+                <button id="btn-vic-shop" class="shop-open-btn" type="button">OBCHOD A PSÍKY</button>
+                <button id="btn-vic-menu" class="secondary-btn" type="button">MENU</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="panel gameover-panel">
+          <div class="wood-ribbon danger-ribbon">
+            <span id="go-badge" class="badge danger">DÝCHAŠ ÚSTAMI!</span>
+            <h2 id="go-title">Došiel vzduch</h2>
+          </div>
+          <div class="panel-body">
+            <p id="gameover-subtitle" class="tagline">Tvoj nos to nakoniec vzdal.</p>
+
+            <div class="summary-grid">
+              <div class="summary-box">
+                <span id="go-distance-label" class="stat-label">VZDIALENOSŤ</span>
+                <span id="go-distance" class="stat-val">0 m</span>
+              </div>
+              <div class="summary-box">
+                <span id="go-map-label" class="stat-label">MAPA</span>
+                <span id="go-zone" class="stat-val">Kréta</span>
+              </div>
+              <div class="summary-box gold">
+                <span id="go-earned-label" class="stat-label">ZÍSKANÉ</span>
+                <span id="go-earned" class="stat-val">+0 b.</span>
+              </div>
+              <div class="summary-box">
+                <span id="go-best-label" class="stat-label">REKORD</span>
+                <span id="go-best" class="stat-val">0 m</span>
+              </div>
+            </div>
+
+            <div class="end-actions">
+              <div class="action-row play-row">
+                <button id="btn-retry" class="primary-btn" type="button">BEŽAŤ ZNOVA</button>
+              </div>
+              <div class="action-row nav-row">
+                <button id="btn-go-shop" class="shop-open-btn" type="button">OBCHOD A PSÍKY</button>
+                <button id="btn-go-menu" class="secondary-btn" type="button">MENU</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classic Folder-Tabbed Shop Modal (Zero Endless Scrolling!) -->
+      <div id="shop-overlay" class="overlay hidden">
+        <div class="panel shop-panel">
+          <div class="wood-ribbon shop-header">
+            <div>
+              <h2 id="shop-title">Lekáreň, psíky a šatník</h2>
+              <p id="shop-tagline" class="ribbon-sub">Adoptuj si Bennyho a Maxa a vylepši svoju výbavu.</p>
+            </div>
+            <div class="shop-balance">
+              <span id="shop-points-label" class="stat-label">BODY</span>
+              <span id="shop-currency" class="stat-val">0</span>
+            </div>
+          </div>
+
+          <div class="panel-body shop-body">
+            <div id="shop-tabs" class="shop-tabs" role="tablist"></div>
+            <div class="shop-tab-stage">
+              <h3 id="shop-active-heading" class="shop-stage-heading"></h3>
+              <div id="shop-tab-grid" class="shop-grid"></div>
+            </div>
+
+            <div class="shop-footer">
+              <button id="btn-shop-close" class="primary-btn" type="button">HOTOVO</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
