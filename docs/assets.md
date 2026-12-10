@@ -31,7 +31,7 @@
 | **Hot Tea** | `src/entities/pickups/HotTea.ts` | `48 × 46` | Orange mug with animated steam on wooden bench top. |
 | **Pack of Tissues** | `src/entities/pickups/TissuePack.ts` | `40 × 40` | Sky-blue pocket pack with peeking white tissue. |
 | **Saline Spray** | `src/entities/pickups/SalineSpray.ts` | `40 × 40` | Muted gray squeeze bottle labeled `NaCl`. |
-| **Golden Tissue** | `src/entities/pickups/GoldenTissue.ts` | `32 × 32` | Bobbing golden diamond tissue with warm halo. |
+| **Golden Coin** | `src/entities/pickups/GoldenTissue.ts` | `32 × 32` | Chunky cartoon gold coin with dark outline, glossy rim, and centered `$` emblem. |
 
 ---
 
