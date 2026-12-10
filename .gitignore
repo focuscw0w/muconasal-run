@@ -1,0 +1,16 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Personal reference photos (kept local)
+reference-photos/
+
+# Environment & logs
+.env
+.env.*
+*.log
+npm-debug.log*
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
