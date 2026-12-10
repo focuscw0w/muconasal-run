@@ -133,6 +133,60 @@ body,
   text-align: left;
 }
 
+.rules-panel {
+  width: min(700px, 95vw);
+  text-align: left;
+}
+
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.rule-card {
+  background: #fffdf5;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 11px 12px;
+  box-shadow: 0 4px 0 rgba(59, 35, 20, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rule-card-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.rule-card-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.rule-card h4 {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--wood-dark);
+  line-height: 1.1;
+}
+
+.rule-card p {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+@media (max-width: 600px) {
+  .rules-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Classic Wooden Header Ribbon */
 .wood-ribbon {
   background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 100%);

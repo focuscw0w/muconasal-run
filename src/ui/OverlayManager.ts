@@ -44,6 +44,7 @@ export class OverlayManager {
   private readonly hudControls: HTMLElement;
   private readonly touchControls: HTMLElement;
   private readonly menuOverlay: HTMLElement;
+  private readonly rulesOverlay: HTMLElement;
   private readonly pauseOverlay: HTMLElement;
   private readonly victoryOverlay: HTMLElement;
   private readonly gameoverOverlay: HTMLElement;
@@ -79,6 +80,7 @@ export class OverlayManager {
   private readonly shopTabsEl: HTMLElement;
   private readonly shopActiveHeadingEl: HTMLElement;
   private readonly shopTabGridEl: HTMLElement;
+  private readonly rulesGridEl: HTMLElement;
 
   private readonly storage: StorageManager;
   private readonly handlers: OverlayHandlers;
@@ -94,6 +96,7 @@ export class OverlayManager {
     this.hudControls = this.mustGet('hud-controls');
     this.touchControls = this.mustGet('touch-controls');
     this.menuOverlay = this.mustGet('menu-overlay');
+    this.rulesOverlay = this.mustGet('rules-overlay');
     this.pauseOverlay = this.mustGet('pause-overlay');
     this.victoryOverlay = this.mustGet('victory-overlay');
     this.gameoverOverlay = this.mustGet('gameover-overlay');
@@ -132,6 +135,7 @@ export class OverlayManager {
     this.shopTabsEl = this.mustGet('shop-tabs');
     this.shopActiveHeadingEl = this.mustGet('shop-active-heading');
     this.shopTabGridEl = this.mustGet('shop-tab-grid');
+    this.rulesGridEl = this.mustGet('rules-grid');
 
     this.hydrateStaticStrings();
     this.bindButtons();
@@ -164,6 +168,7 @@ export class OverlayManager {
     this.mustGet('level-section-caption').textContent = Strings.menu.selectMapCaption;
     this.mustGet('btn-play').textContent = Strings.menu.playBtn;
     this.mustGet('btn-shop').textContent = Strings.menu.shopBtn;
+    this.mustGet('btn-rules').textContent = Strings.menu.rulesBtn;
 
     this.mustGet('ctrl-jump-title').textContent = Strings.menu.controlCards.jumpTitle;
     this.mustGet('ctrl-jump-desc').textContent = Strings.menu.controlCards.jumpDesc;
@@ -202,6 +207,29 @@ export class OverlayManager {
     this.mustGet('shop-tagline').textContent = Strings.shop.tagline;
     this.mustGet('shop-points-label').textContent = Strings.shop.pointsLabel;
     this.mustGet('btn-shop-close').textContent = Strings.shop.doneBtn;
+
+    this.mustGet('rules-title').textContent = Strings.rules.title;
+    this.mustGet('rules-tagline').textContent = Strings.rules.tagline;
+    this.mustGet('btn-rules-close').textContent = Strings.rules.closeBtn;
+    this.renderRulesCards();
+  }
+
+  private renderRulesCards(): void {
+    this.rulesGridEl.innerHTML = '';
+    for (const rule of Strings.rules.cards) {
+      const card = document.createElement('div');
+      card.className = 'rule-card';
+
+      const head = document.createElement('div');
+      head.className = 'rule-card-head';
+      head.innerHTML = `<span class="rule-card-icon" aria-hidden="true">${rule.icon}</span><h4>${rule.title}</h4>`;
+
+      const body = document.createElement('p');
+      body.textContent = rule.body;
+
+      card.append(head, body);
+      this.rulesGridEl.appendChild(card);
+    }
   }
 
   private bindButtons(): void {
@@ -222,6 +250,8 @@ export class OverlayManager {
     this.mustGet('btn-shop').addEventListener('click', () => this.openShop());
     this.mustGet('btn-go-shop').addEventListener('click', () => this.openShop());
     this.mustGet('btn-shop-close').addEventListener('click', () => this.closeShop());
+    this.mustGet('btn-rules').addEventListener('click', () => this.openRules());
+    this.mustGet('btn-rules-close').addEventListener('click', () => this.closeRules());
   }
 
   public setPortraitGuardVisible(visible: boolean): void {
@@ -236,6 +266,7 @@ export class OverlayManager {
   public showMenu(): void {
     this.refreshMenuStats();
     this.menuOverlay.classList.remove('hidden');
+    this.rulesOverlay.classList.add('hidden');
     this.pauseOverlay.classList.add('hidden');
     this.victoryOverlay.classList.add('hidden');
     this.gameoverOverlay.classList.add('hidden');
@@ -247,6 +278,7 @@ export class OverlayManager {
 
   public showPlaying(): void {
     this.menuOverlay.classList.add('hidden');
+    this.rulesOverlay.classList.add('hidden');
     this.pauseOverlay.classList.add('hidden');
     this.victoryOverlay.classList.add('hidden');
     this.gameoverOverlay.classList.add('hidden');
@@ -377,6 +409,14 @@ export class OverlayManager {
   public closeShop(): void {
     this.shopOverlay.classList.add('hidden');
     this.refreshMenuStats();
+  }
+
+  public openRules(): void {
+    this.rulesOverlay.classList.remove('hidden');
+  }
+
+  public closeRules(): void {
+    this.rulesOverlay.classList.add('hidden');
   }
 
   public refreshMenuStats(): void {

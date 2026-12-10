@@ -100,7 +100,7 @@ export class HudRenderer {
     this.drawBreathingMeter(ctx, player);
     this.drawBottleIcon(ctx, player);
     if (targetMeters !== null) {
-      this.drawLevelProgress(ctx, distanceMeters, targetMeters);
+      this.drawLevelProgress(ctx, zoneName, distanceMeters, targetMeters);
     }
     this.drawBuffBadges(ctx, player);
     this.drawDistanceAndScore(ctx, distanceMeters, goldenTissues, zoneName, targetMeters);
@@ -180,14 +180,6 @@ export class HudRenderer {
     ctx.roundRect(x, y, w, h, 8);
     ctx.stroke();
 
-    // Smart Spray (35%) and Panic (60%) ticks
-    const smartX = x + w * (GameConfig.SMART_SPRAY_THRESHOLD / 100);
-    const panicX = x + w * (GameConfig.PANIC_SPRAY_THRESHOLD / 100);
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.fillRect(smartX, y + 2, 2.5, h - 4);
-    ctx.fillStyle = '#fde047';
-    ctx.fillRect(panicX, y + 2, 2.5, h - 4);
-
     // Outlined readable bar text
     ctx.font = `900 12px ${CANVAS_FONT_FAMILY}`;
     ctx.textAlign = 'left';
@@ -202,16 +194,18 @@ export class HudRenderer {
     ctx.fillStyle = '#ffffff';
     ctx.fillText(statusLabel, x + 8, y + 16, w - 14);
 
-    const tol = player.breathing.tolerance;
     ctx.font = `800 10px ${CANVAS_FONT_FAMILY}`;
-    ctx.fillStyle = tol > 1.35 ? '#b91c1c' : '#6b442a';
-    const tolText =
-      tol > 1.05 ? Strings.hud.reboundDrain(tol.toFixed(1)) : Strings.hud.smartSprayTip;
-    ctx.fillText(tolText, x + 4, y + h + 16, w);
+    ctx.fillStyle = player.breathing.isCongested ? '#b91c1c' : '#6b442a';
+    const subText = player.breathing.isFrozen
+      ? Strings.hud.airSubFrozen
+      : player.breathing.isCongested
+        ? Strings.hud.airSubCongested
+        : Strings.hud.airSubNormal;
+    ctx.fillText(subText, x + 4, y + h + 16, w);
   }
 
   private drawBottleIcon(ctx: CanvasRenderingContext2D, player: Player): void {
-    const bx = 278;
+    const bx = 284;
     const by = 16;
     const bw = 34;
     const bh = 42;
@@ -264,48 +258,49 @@ export class HudRenderer {
 
   private drawLevelProgress(
     ctx: CanvasRenderingContext2D,
+    zoneName: string,
     distanceMeters: number,
     targetMeters: number
   ): void {
-    const px = 382;
+    const px = 386;
     const py = 16;
-    const pw = 224;
+    const pw = 280;
     const ratio = Math.max(0, Math.min(1, distanceMeters / targetMeters));
 
-    this.drawArcadePlaque(ctx, px - 8, py - 4, pw + 16, 42, 13);
+    this.drawArcadePlaque(ctx, px - 8, py - 4, pw + 16, 54, 13);
 
     ctx.fillStyle = '#d6c198';
     ctx.beginPath();
-    ctx.roundRect(px, py + 15, pw, 12, 6);
+    ctx.roundRect(px, py + 21, pw, 14, 7);
     ctx.fill();
 
     if (ratio > 0) {
       const fw = Math.max(10, pw * ratio);
       ctx.fillStyle = '#f59e0b';
       ctx.beginPath();
-      ctx.roundRect(px, py + 15, fw, 12, 6);
+      ctx.roundRect(px, py + 21, fw, 14, 7);
       ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.fillRect(px + 3, py + 17, Math.max(4, fw - 6), 4);
+      ctx.fillRect(px + 3, py + 23, Math.max(4, fw - 6), 4);
     }
 
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(px, py + 15, pw, 12, 6);
+    ctx.roundRect(px, py + 21, pw, 14, 7);
     ctx.stroke();
 
     ctx.fillStyle = INK;
-    ctx.font = `900 10px ${CANVAS_FONT_FAMILY}`;
+    ctx.font = `900 11px ${CANVAS_FONT_FAMILY}`;
     ctx.textAlign = 'left';
     ctx.fillText(
-      Strings.hud.goalProgress(Math.min(Math.floor(distanceMeters), targetMeters), targetMeters),
+      Strings.hud.goalProgress(zoneName, Math.min(Math.floor(distanceMeters), targetMeters), targetMeters),
       px,
-      py + 10,
-      pw - 20
+      py + 13,
+      pw - 22
     );
     ctx.textAlign = 'right';
-    ctx.fillText('🏁', px + pw, py + 11);
+    ctx.fillText('🏁', px + pw, py + 13);
   }
 
   private drawBuffBadges(ctx: CanvasRenderingContext2D, player: Player): void {
@@ -344,29 +339,34 @@ export class HudRenderer {
     zoneName: string,
     targetMeters: number | null
   ): void {
-    const rightX = GameConfig.CANVAS_WIDTH - 116;
-
-    this.drawArcadePlaque(ctx, rightX - 224, 12, 220, 54, 13);
-
-    ctx.textAlign = 'right';
     if (targetMeters !== null) {
-      // Level mode: distance lives exclusively in the center Goal bar; top-right shows Golden Tissues + Map
-      ctx.fillStyle = '#b45309';
-      ctx.font = `900 19px ${CANVAS_FONT_FAMILY}`;
-      ctx.fillText(`✦ ${goldenTissues}`, rightX - 14, 36);
+      // Level mode: sits right beside the Goal bar (12px gap, matching the rest of the HUD row)
+      const x = 686;
+      const w = 104;
+      this.drawArcadePlaque(ctx, x, 12, w, 54, 13);
 
-      ctx.fillStyle = INK;
-      ctx.font = `800 12px ${CANVAS_FONT_FAMILY}`;
-      ctx.fillText(zoneName, rightX - 14, 55, 200);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#b45309';
+      ctx.font = `900 20px ${CANVAS_FONT_FAMILY}`;
+      ctx.fillText(`✦ ${goldenTissues}`, x + w * 0.5, 37);
+
+      ctx.fillStyle = '#6b442a';
+      ctx.font = `900 10px ${CANVAS_FONT_FAMILY}`;
+      ctx.fillText(Strings.hud.goldenLabel, x + w * 0.5, 54);
     } else {
-      // Endless mode: no Goal bar exists, so show distance once here alongside Golden Tissues + Map
+      // Endless mode: sits right beside the Bottle plaque (12px gap)
+      const x = 378;
+      const w = 172;
+      this.drawArcadePlaque(ctx, x, 12, w, 54, 13);
+
+      ctx.textAlign = 'left';
       ctx.fillStyle = INK;
       ctx.font = `900 20px ${CANVAS_FONT_FAMILY}`;
-      ctx.fillText(Strings.units.meters(Math.floor(distanceMeters)), rightX - 14, 36);
+      ctx.fillText(Strings.units.meters(Math.floor(distanceMeters)), x + 14, 36);
 
       ctx.fillStyle = '#b45309';
       ctx.font = `900 12px ${CANVAS_FONT_FAMILY}`;
-      ctx.fillText(`✦ ${goldenTissues}  •  ${zoneName}`, rightX - 14, 55, 200);
+      ctx.fillText(`✦ ${goldenTissues}  •  ${zoneName}`, x + 14, 55, w - 24);
     }
   }
 
